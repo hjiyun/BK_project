@@ -29,6 +29,14 @@ STOP = set("""것 수 등 때 년 월 일 이번 지금 오늘 요즘 우리 저
 가운데 속 앞 뒤 안 밖 위 아래 곳 데 점 면 채 뿐 등등 및 또 좀 잘 더 덜 각 별 총 약 명 개 번 차 회
 분 초 시 년도 여러분 시청자 남북 북 한반도 북한""".split())
 SPOKEN_STOP = set("거기 저기 이거 그거 저거 요거 그게 이게 뭔가 진짜 정말 그냥 이제 그때 이때 뭐".split())
+# 합동 토픽 전용 불용어 (2026-12-01 연구진 지정) — 토픽 계산 직전(벡터화)에만 적용.
+# 토큰화(toks)에는 넣지 않아 연관어·특징어 분석과 토큰 캐시는 영향받지 않는다.
+TOPIC_STOP = sorted(set("위원장 가족 엄마 친구 아버지 여자 마음 어머니 남자 공부 식당 아이 소리 방송 아들 학교".split()))
+
+
+def vectorizer():
+    from sklearn.feature_extraction.text import CountVectorizer
+    return CountVectorizer(min_df=5, max_df=0.35, token_pattern=r"(?u)\b\w+\b", stop_words=TOPIC_STOP)
 
 
 def toks(t):
@@ -77,7 +85,7 @@ def fit(K, X):
 
 def main():
     docs = load_docs()
-    vec = CountVectorizer(min_df=5, max_df=0.35, token_pattern=r"(?u)\b\w+\b")
+    vec = vectorizer()
     X = vec.fit_transform(docs.text); vocab = np.array(vec.get_feature_names_out())
     Xb = (X > 0).astype(int); Dw = np.asarray(Xb.sum(axis=0)).ravel()
     print(f"문서 {X.shape[0]} (KBS {(docs.media == 'KBS').sum()} / 유튜브 {(docs.media == '유튜브').sum()})"

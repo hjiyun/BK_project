@@ -18,7 +18,9 @@ import pandas as pd
 from scipy.optimize import linear_sum_assignment
 from scipy.stats import rankdata
 from sklearn.decomposition import LatentDirichletAllocation
-from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.feature_extraction.text import CountVectorizer  # noqa: F401
+
+from topic_joint_2024 import vectorizer
 
 BASE = Path(__file__).parent
 OUT = BASE / "master"
@@ -27,12 +29,12 @@ LAMBDA, W_FREX, TOPN = 0.6, 0.5, 15
 STABLE_MIN = 0.5
 
 # 지표 확인 후 확정한 라벨 (근거: 아래 출력의 relevance·FREX·대표 문서)
-LABELS = {
-    6: ["외교·안보 정세", "체제 내부·권력층", "북한 사회·경제·스포츠(북한매체 보도)",
-        "군사·무기(우크라이나 전쟁)", "탈북민 생활·가족", "북한군·접경지역(전단·홍수)"],
-    10: ["외교·안보 정책", "김씨 일가·후계", "북한 사회·스포츠(북한매체 보도)", "미사일·무기기술",
-         "탈북민 정착·교육", "보위부·권력층 비화", "접경 심리전(풍선·확성기)", "인프라·재해",
-         "남한 생활 경험", "북한군 러시아 파병"],
+LABELS = {     # 2026-12-01 합동 토픽 불용어(TOPIC_STOP 16개) 적용 후 재판정
+    6: ["외교·안보 정세", "체제 내부·통제(보위부·수용소·송환)", "북한군·무기(우크라이나 전쟁)",
+        "북한 경제·재해와 후계 동향(혼합)", "스포츠·생활 문화(혼합)", "탈북민 정착·일상 경험"],
+    10: ["외교·안보 정세(미사일 포함)", "접경 심리전·인권(풍선·확성기)", "북한군·무기(전차·드론)",
+         "김씨 일가 후계·경제 현장(혼합)", "남한 정착 첫 경험(교통·생활)", "탈북민 개인사·고향",
+         "우상화·문화(혼합)", "북한군 내부·파병 사건", "북한 사회·스포츠(북한매체 보도)", "통일·체제 이념·외교관(혼합)"],
 }
 
 
@@ -61,7 +63,7 @@ def stability(ref, others):
 
 def main():
     docs = pd.read_parquet(OUT / "_joint2024_tokens.parquet")
-    vec = CountVectorizer(min_df=5, max_df=0.35, token_pattern=r"(?u)\b\w+\b")
+    vec = vectorizer()                       # topic_joint_2024 와 같은 설정(합동 토픽 불용어 포함)
     X = vec.fit_transform(docs.text); vocab = np.array(vec.get_feature_names_out())
     Xb = (X > 0).astype(int); Dw = np.asarray(Xb.sum(axis=0)).ravel()
     pw = np.asarray(X.sum(axis=0)).ravel() / X.sum()

@@ -14,7 +14,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.decomposition import LatentDirichletAllocation
-from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.feature_extraction.text import CountVectorizer  # noqa: F401
+
+from topic_joint_2024 import vectorizer
 
 BASE = Path(__file__).parent
 OUT = BASE / "master"
@@ -28,7 +30,7 @@ def fit(K, X):
 
 
 def metrics(docs, K, show=False):
-    vec = CountVectorizer(min_df=5, max_df=0.35, token_pattern=r"(?u)\b\w+\b")
+    vec = vectorizer()                       # topic_joint_2024 와 같은 설정(합동 토픽 불용어 포함)
     X = vec.fit_transform(docs.text); vocab = np.array(vec.get_feature_names_out())
     m = fit(K, X)
     th = m.transform(X) * 100

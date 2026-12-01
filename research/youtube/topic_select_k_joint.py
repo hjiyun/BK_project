@@ -16,7 +16,7 @@ from scipy.optimize import linear_sum_assignment
 from sklearn.decomposition import LatentDirichletAllocation
 from sklearn.feature_extraction.text import CountVectorizer
 
-from topic_joint_2024 import umass
+from topic_joint_2024 import umass, vectorizer
 
 BASE = Path(__file__).parent
 OUT = BASE / "master"
@@ -25,7 +25,7 @@ SEEDS = [0, 1, 2, 3, 4]
 
 
 def vectorize(docs):
-    vec = CountVectorizer(min_df=5, max_df=0.35, token_pattern=r"(?u)\b\w+\b")
+    vec = vectorizer()                       # topic_joint_2024 와 같은 설정(합동 토픽 불용어 포함)
     X = vec.fit_transform(docs.text)
     Xb = (X > 0).astype(int)
     return X, Xb, np.asarray(Xb.sum(axis=0)).ravel()
